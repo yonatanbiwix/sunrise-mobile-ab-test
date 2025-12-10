@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunrise Mobile A/B Test - Version Comparison</title>
+  <link rel="stylesheet" href="https://static.parastorage.com/unpkg/@wix/wix-fonts@1.9.0/madefor.css">
+  <style>
+    /* ============================================
+       PRESENTATION STYLES
+       ============================================ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: Madefor, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      padding: 30px 20px;
+    }
+    
+    /* Header */
+    .presentation-header {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #fff;
+    }
+    
+    .presentation-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .presentation-header .subtitle {
+      font-size: 16px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    
+    .presentation-header .date {
+      font-size: 14px;
+      color: #64748b;
+    }
+    
+    /* Comparison Container */
+    .comparison-container {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .version-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    /* Version Labels */
+    .version-label {
+      padding: 12px 24px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .version-label.control {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+    }
+    
+    .version-label.treatment {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    
+    /* Phone Frame */
+    .phone-frame {
+      width: 375px;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.5), 0 0 0 12px #1e293b;
+      height: 750px;
+      overflow-y: auto;
+      background: #f3f6f9;
+      position: relative;
+    }
+    
+    .phone-frame::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    .phone-frame::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .phone-frame::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    
+    /* Changes Indicator */
+    .changes-badge {
+      position: absolute;
+      right: -10px;
+      top: 10px;
+      background: #ef4444;
+      color: white;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      z-index: 10;
+    }
+    
+    /* ============================================
+       SHARED COMPONENT STYLES
+       ============================================ */
+    
+    .logo-wrapper {
+      width: 100%;
+      height: 56px;
+      border-bottom: 1px solid #dfe5eb;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding-left: 18px;
+    }
+    
+    .wix-logo { width: 44px; height: 17px; }
+    
+    .stepper-section {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      padding-left: 18px;
+      background: transparent;
+    }
+    
+    .stepper-text {
+      font-size: 16px;
+      color: #000;
+      font-weight: 400;
+    }
+    
+    .sale-banner {
+      height: 67px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: url('https://static.parastorage.com/services/premium-purchase-plan/1.6178.0/media/sale-banner-bg-mobile.7caacf9b.png') no-repeat center center;
+      background-size: cover;
+      color: #fff;
+    }
+    
+    .countdown-row {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+    }
+    
+    .countdown-num { display: inline-block; min-width: 20px; text-align: center; }
+    .countdown-sep { margin: 0 2px; }
+    .sale-text { font-size: 14px; line-height: 1.4; font-weight: 400; }
+    .sale-text b { font-weight: 700; }
+    
+    /* VERIFIED: marginTop: 38.4px, marginBottom: 28.8px */
+    .header-section {
+      text-align: center;
+      margin-top: 38px;
+      margin-bottom: 29px;
+      padding: 0 18px;
+      background: transparent;
+    }
+    
+    /* VERIFIED: 20px, 700, #162d3d, line-height: 24px */
+    /* Gap to subtitle: 13.34px */
+    .title-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #162d3d;
+      line-height: 24px;
+      margin-bottom: 13px;
+    }
+    
+    /* VERIFIED: 16px, 400, #162d3d */
+    .subtitle-text {
+      font-size: 16px;
+      color: #162d3d;
+      font-weight: 400;
+    }
+    
+    /* VERIFIED: "14 Day" is orange #ff784b */
+    .days-accent { color: #ff784b; }
+    
+    /* ============================================
+       VERSION A SPECIFIC STYLES (Current Production)
+       VERIFIED FROM LIVE PAGE - Dec 10, 2025
+       ============================================ */
+    
+    .version-a .cards-container {
+      padding: 0;
+      width: 100%;
+    }
+    
+    .version-a .product-hat {
+      width: 100%;
+      height: 36px;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 120, 75, 0.12);
+    }
+    
+    .version-a .product-hat-text {
+      color: #ff784b;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    
+    .version-a .product-card {
+      background: #fff;
+      border-radius: 0;
+      box-shadow: 0px 1px 2px 0px rgba(22, 45, 61, 0.1);
+      padding: 24px;
+      padding-bottom: 0;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+    
+    /* VERIFIED: 20px, 700, #162d3d */
+    .version-a .product-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #162d3d;
+      margin-bottom: 4px;
+    }
+    
+    /* VERIFIED: 14px, 400, #162d3d (DARK, not gray!) */
+    .version-a .product-desc {
+      font-size: 14px;
+      color: #162d3d;
+      font-weight: 400;
+      line-height: 18px;
+    }
+    
+    .version-a .price-section {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+    }
+    
+    .version-a .original-price {
+      font-size: 16px;
+      color: #7a92a5;
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+    
+    /* VERIFIED: Price 20px, 700, #162d3d */
+    .version-a .currency { font-size: 16px; font-weight: 700; color: #162d3d; }
+    .version-a .price { font-size: 20px; font-weight: 700; line-height: 24px; color: #162d3d; }
+    .version-a .period { font-size: 14px; color: #162d3d; font-weight: 400; }
+    
+    .version-a .select-btn-wrapper {
+      margin: 16px 0 0;
+      width: 119px;
+    }
+    
+    /* VERIFIED: font-weight 530 (medium) */
+    .version-a .select-btn {
+      color: #116DFF;
+      background-color: #fff;
+      border: none;
+      outline: 1px solid #aa4dc8;
+      border-radius: 21px;
+      width: 119px;
+      height: 42px;
+      padding: 9px 30px;
+      font-size: 16px;
+      font-weight: 530;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    .version-a .divider {
+      margin-top: 16px;
+      height: 1px;
+      background-color: #dfe5eb;
+      width: 100%;
+    }
+    
+    .version-a .toggle-features-btn {
+      display: flex;
+      align-items: center;
+      height: 52px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    /* VERIFIED: 14px (not 16px!), 400, #162d3d */
+    .version-a .toggle-text {
+      font-size: 14px;
+      font-weight: 400;
+      color: #162d3d;
+    }
+    
+    .version-a .toggle-arrow {
+      margin-left: 8px;
+      width: 10px;
+      height: 6px;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='none' stroke='%23162D3D' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M9 1 5 5 1 1'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      transition: transform 0.3s ease;
+    }
+    
+    /* VERIFIED: 12px, #32536a, line-height 15px */
+    .version-a .disclaimer {
+      padding: 20px 24px 30px;
+      font-size: 12px;
+      color: #32536a;
+      line-height: 15px;
+      font-weight: 400;
+    }
+    
+    /* ============================================
+       VERSION B SPECIFIC STYLES (Treatment)
+       Changes highlighted with comments
+       ============================================ */
+    
+    /* VERSION B: REDUCED TOP SECTION SPACING */
+    .version-b .stepper-section {
+      /* CHANGE: Reduced height from 48px to 36px */
+      height: 36px;
+    }
+    
+    .version-b .sale-banner {
+      /* CHANGE: Reduced height from 67px to 56px */
+      height: 56px;
+    }
+    
+    .version-b .header-section {
+      /* CHANGE: Reduced margins for more compact header */
+      margin-top: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .version-b .title-text {
+      /* CHANGE: Reduced gap to subtitle */
+      margin-bottom: 8px;
+    }
+    
+    .version-b .cards-container {
+      /* CHANGE #3: Added side padding */
+      padding: 0 16px;
+      width: 100%;
+    }
+    
+    .version-b .product-hat {
+      /* CHANGE: Adjusted for card border-radius */
+      width: 100%;
+      height: 36px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 120, 75, 0.12);
+    }
+    
+    .version-b .product-hat-text {
+      color: #ff784b;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    
+    .version-b .product-card {
+      background: #fff;
+      /* CHANGE #6: Added border-radius to match billing cycle cards */
+      border-radius: 8px;
+      /* CHANGE #5: Added shadow to match billing cycle cards */
+      box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      padding-bottom: 0;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+    
+    .version-b .product-card.has-hat {
+      border-radius: 0 0 8px 8px;
+    }
+    
+    .version-b .product-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #162d3d;
+      margin-bottom: 4px;
+    }
+    
+    .version-b .product-desc {
+      font-size: 14px;
+      color: #162d3d;
+      font-weight: 400;
+      line-height: 18px;
+    }
+    
+    .version-b .price-section {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+    }
+    
+    .version-b .original-price {
+      font-size: 16px;
+      color: #7a92a5;
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+    
+    .version-b .currency { font-size: 16px; font-weight: 700; color: #162d3d; }
+    .version-b .price { font-size: 20px; font-weight: 700; line-height: 24px; color: #162d3d; }
+    .version-b .period { font-size: 14px; color: #162d3d; font-weight: 400; }
+    
+    .version-b .select-btn-wrapper {
+      margin: 16px 0 0;
+      /* CHANGE #8: Button container is now full width */
+      width: 100%;
+    }
+    
+    .version-b .select-btn {
+      /* CHANGE #7: Border color now matches text color */
+      color: #116DFF;
+      background-color: #fff;
+      border: none;
+      outline: 1px solid #116DFF;
+      border-radius: 21px;
+      /* CHANGE #8: Button is now full width */
+      width: 100%;
+      height: 42px;
+      padding: 9px 30px;
+      font-size: 16px;
+      font-weight: 530;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    .version-b .divider {
+      margin-top: 16px;
+      height: 1px;
+      background-color: #dfe5eb;
+      width: 100%;
+    }
+    
+    .version-b .toggle-features-btn {
+      display: flex;
+      align-items: center;
+      height: 52px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    .version-b .toggle-text {
+      font-size: 14px;
+      font-weight: 400;
+      color: #162d3d;
+    }
+    
+    .version-b .toggle-arrow {
+      margin-left: 8px;
+      width: 10px;
+      height: 6px;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='none' stroke='%23162D3D' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M9 1 5 5 1 1'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      transition: transform 0.3s ease;
+    }
+    
+    .version-b .disclaimer {
+      padding: 20px 24px 30px;
+      font-size: 12px;
+      color: #32536a;
+      line-height: 15px;
+      font-weight: 400;
+    }
+    
+    /* ============================================
+       CHANGES LEGEND
+       ============================================ */
+    
+    .changes-legend {
+      max-width: 1200px;
+      margin: 50px auto 0;
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .changes-legend h2 {
+      color: #fff;
+      font-size: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .changes-legend h2::before {
+      content: "📋";
+    }
+    
+    .changes-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+    
+    .changes-table th {
+      text-align: left;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.2);
+      font-weight: 600;
+      border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+    }
+    
+    .changes-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .changes-table tr:hover {
+      background: rgba(255,255,255,0.05);
+    }
+    
+    .change-number {
+      background: #6366f1;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .code-file {
+      font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+      font-size: 12px;
+      background: rgba(0,0,0,0.3);
+      padding: 4px 8px;
+      border-radius: 4px;
+      color: #a5b4fc;
+    }
+    
+    /* ============================================
+       FOOTER
+       ============================================ */
+    
+    .presentation-footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #64748b;
+      font-size: 12px;
+    }
+    
+    .presentation-footer a {
+      color: #818cf8;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="presentation-header">
+    <h1>Sunrise Mobile Premium Plans - A/B Test</h1>
+    <div class="subtitle">UI Consistency Improvements for Mobile Web</div>
+    <div class="date">December 10, 2025 | Experiment: <code>sunrise-mobile-premium-ui-polish</code></div>
+  </div>
+  
+  <!-- Side-by-Side Comparison -->
+  <div class="comparison-container">
+    <!-- VERSION A (Control) -->
+    <div class="version-container">
+      <div class="version-label control">Version A — Control (Current)</div>
+      <div class="phone-frame version-a">
+        <div class="logo-wrapper">
+          <svg class="wix-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 17">
+            <g fill="none" fill-rule="evenodd">
+              <path fill="#20303C" d="M20,0.8C19.3,1.4 19.1,2.4 19.1,2.4L16.7,11.5L14.8,4.1C14.6,3.3 14.2,2.3 13.7,1.7C13,0.8 11.6,0.8 11.4,0.8C11.3,0.8 9.9,0.8 9.2,1.7C8.6,2.3 8.3,3.3 8.1,4.1L6.2,11.5L3.8,2.4C3.8,2.4 3.6,1.4 2.9,0.8C1.7,-0.2 0,0 0,0L4.5,17C4.5,17 6,17.1 6.7,16.7C7.7,16.2 8.2,15.8 8.8,13.5C9.3,11.5 10.8,5.4 10.9,5C11,4.8 11.1,4.3 11.4,4.3C11.8,4.3 11.9,4.8 12,5C12.1,5.4 13.6,11.5 14.1,13.5C14.7,15.8 15.2,16.2 16.1,16.7C16.9,17.1 18.4,17 18.4,17L22.9,0C22.9,0 21.2,-0.2 20,0.8"/>
+              <path fill="#20303C" d="M27,2.8C27,2.8 26.8,3.2 26.1,3.6C25.7,3.8 25.3,4 24.9,4.2C24.2,4.5 24,4.9 24,5.5V17C24,17 25.1,17.1 25.9,16.7C26.8,16.2 27,15.8 27,13.7V2.8Z"/>
+              <path fill="#20303C" d="M25.2,0.3C24.3,0.8 24,1.5 24,3.7C24,3.7 24.4,3.2 25.1,3C25.6,2.8 26,2.6 26.2,2.4C27,1.9 27.1,1.2 27.1,0C27.1,0 25.9,0 25.2,0.3"/>
+              <path fill="#20303C" d="M38.3,8.5L44,0.1C44,0.1 41.6,-0.3 40.4,0.7C39.6,1.4 38.8,2.7 38.8,2.7L36.7,5.7C36.6,5.9 36.5,6 36.2,6C36,6 35.9,5.9 35.8,5.7L33.7,2.7C33.7,2.7 32.8,1.4 32.1,0.7C30.9,-0.3 28.5,0.1 28.5,0.1L34.2,8.5L28.5,17C28.5,17 31,17.3 32.2,16.2C33,15.5 33.7,14.4 33.7,14.4L35.8,11.4C35.9,11.2 36,11 36.2,11C36.5,11 36.6,11.2 36.7,11.4L38.8,14.4C38.8,14.4 39.6,15.5 40.4,16.2C41.6,17.3 44,17 44,17L38.3,8.5Z"/>
+            </g>
+          </svg>
+        </div>
+        
+        <div class="stepper-section">
+          <span class="stepper-text">Step 1 of 3</span>
+        </div>
+        
+        <div class="sale-banner">
+          <div class="countdown-row">
+            <span class="countdown-num" id="hours-a">12</span>
+            <span class="countdown-sep">:</span>
+            <span class="countdown-num" id="minutes-a">30</span>
+            <span class="countdown-sep">:</span>
+            <span class="countdown-num" id="seconds-a">00</span>
+            <span style="margin-left: 4px;">Left!</span>
+          </div>
+          <div class="sale-text"><b>Save 50%</b> on Select Premium Plans</div>
+        </div>
+        
+        <div class="header-section">
+          <div class="title-text">Upgrade Your Site</div>
+          <div class="subtitle-text"><span class="days-accent">14 Day</span> Money Back Guarantee</div>
+        </div>
+        
+        <div class="cards-container">
+          <!-- Light Plan -->
+          <div class="product-card">
+            <div class="product-name">Light</div>
+            <div class="product-desc">Get the basics</div>
+            <div class="price-section">
+              <span class="currency">$</span>
+              <span class="price">17</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Core Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Core</div>
+            <div class="product-desc">Engage your audience</div>
+            <div class="price-section">
+              <span class="original-price">$29</span>
+              <span class="currency">$</span>
+              <span class="price">14.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Business Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Business</div>
+            <div class="product-desc">Grow your brand</div>
+            <div class="price-section">
+              <span class="original-price">$39</span>
+              <span class="currency">$</span>
+              <span class="price">19.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Business Elite Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Business Elite</div>
+            <div class="product-desc">Scale your business</div>
+            <div class="price-section">
+              <span class="original-price">$159</span>
+              <span class="currency">$</span>
+              <span class="price">79.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+        </div>
+        
+        <div class="disclaimer">
+          Offer valid until December 10, 2025 (11:59 PM PT). Promotion only valid for the initial subscription purchased during this sale.
+        </div>
+      </div>
+    </div>
+    
+    <!-- VERSION B (Treatment) -->
+    <div class="version-container">
+      <div class="version-label treatment">Version B — Treatment (New)</div>
+      <div class="phone-frame version-b" style="position: relative;">
+        <div class="changes-badge">9 Changes</div>
+        
+        <div class="logo-wrapper">
+          <svg class="wix-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 17">
+            <g fill="none" fill-rule="evenodd">
+              <path fill="#20303C" d="M20,0.8C19.3,1.4 19.1,2.4 19.1,2.4L16.7,11.5L14.8,4.1C14.6,3.3 14.2,2.3 13.7,1.7C13,0.8 11.6,0.8 11.4,0.8C11.3,0.8 9.9,0.8 9.2,1.7C8.6,2.3 8.3,3.3 8.1,4.1L6.2,11.5L3.8,2.4C3.8,2.4 3.6,1.4 2.9,0.8C1.7,-0.2 0,0 0,0L4.5,17C4.5,17 6,17.1 6.7,16.7C7.7,16.2 8.2,15.8 8.8,13.5C9.3,11.5 10.8,5.4 10.9,5C11,4.8 11.1,4.3 11.4,4.3C11.8,4.3 11.9,4.8 12,5C12.1,5.4 13.6,11.5 14.1,13.5C14.7,15.8 15.2,16.2 16.1,16.7C16.9,17.1 18.4,17 18.4,17L22.9,0C22.9,0 21.2,-0.2 20,0.8"/>
+              <path fill="#20303C" d="M27,2.8C27,2.8 26.8,3.2 26.1,3.6C25.7,3.8 25.3,4 24.9,4.2C24.2,4.5 24,4.9 24,5.5V17C24,17 25.1,17.1 25.9,16.7C26.8,16.2 27,15.8 27,13.7V2.8Z"/>
+              <path fill="#20303C" d="M25.2,0.3C24.3,0.8 24,1.5 24,3.7C24,3.7 24.4,3.2 25.1,3C25.6,2.8 26,2.6 26.2,2.4C27,1.9 27.1,1.2 27.1,0C27.1,0 25.9,0 25.2,0.3"/>
+              <path fill="#20303C" d="M38.3,8.5L44,0.1C44,0.1 41.6,-0.3 40.4,0.7C39.6,1.4 38.8,2.7 38.8,2.7L36.7,5.7C36.6,5.9 36.5,6 36.2,6C36,6 35.9,5.9 35.8,5.7L33.7,2.7C33.7,2.7 32.8,1.4 32.1,0.7C30.9,-0.3 28.5,0.1 28.5,0.1L34.2,8.5L28.5,17C28.5,17 31,17.3 32.2,16.2C33,15.5 33.7,14.4 33.7,14.4L35.8,11.4C35.9,11.2 36,11 36.2,11C36.5,11 36.6,11.2 36.7,11.4L38.8,14.4C38.8,14.4 39.6,15.5 40.4,16.2C41.6,17.3 44,17 44,17L38.3,8.5Z"/>
+            </g>
+          </svg>
+        </div>
+        
+        <div class="stepper-section">
+          <span class="stepper-text">Step 1 of 3</span>
+        </div>
+        
+        <div class="sale-banner">
+          <div class="countdown-row">
+            <span class="countdown-num" id="hours-b">12</span>
+            <span class="countdown-sep">:</span>
+            <span class="countdown-num" id="minutes-b">30</span>
+            <span class="countdown-sep">:</span>
+            <span class="countdown-num" id="seconds-b">00</span>
+            <span style="margin-left: 4px;">Left!</span>
+          </div>
+          <div class="sale-text"><b>Save 50%</b> on Select Premium Plans</div>
+        </div>
+        
+        <div class="header-section">
+          <div class="title-text">Upgrade Your Site</div>
+          <div class="subtitle-text"><span class="days-accent">14 Day</span> Money Back Guarantee</div>
+        </div>
+        
+        <div class="cards-container">
+          <!-- Light Plan -->
+          <div class="product-card">
+            <div class="product-name">Light</div>
+            <div class="product-desc">Get the basics</div>
+            <div class="price-section">
+              <span class="currency">$</span>
+              <span class="price">17</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Core Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Core</div>
+            <div class="product-desc">Engage your audience</div>
+            <div class="price-section">
+              <span class="original-price">$29</span>
+              <span class="currency">$</span>
+              <span class="price">14.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Business Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Business</div>
+            <div class="product-desc">Grow your brand</div>
+            <div class="price-section">
+              <span class="original-price">$39</span>
+              <span class="currency">$</span>
+              <span class="price">19.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+          
+          <!-- Business Elite Plan -->
+          <div class="product-hat">
+            <span class="product-hat-text">50% OFF</span>
+          </div>
+          <div class="product-card has-hat">
+            <div class="product-name">Business Elite</div>
+            <div class="product-desc">Scale your business</div>
+            <div class="price-section">
+              <span class="original-price">$159</span>
+              <span class="currency">$</span>
+              <span class="price">79.50</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="select-btn-wrapper">
+              <button class="select-btn">Select</button>
+            </div>
+            <div class="divider"></div>
+            <button class="toggle-features-btn">
+              <span class="toggle-text">Show Features</span>
+              <div class="toggle-arrow"></div>
+            </button>
+          </div>
+        </div>
+        
+        <div class="disclaimer">
+          Offer valid until December 10, 2025 (11:59 PM PT). Promotion only valid for the initial subscription purchased during this sale.
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Changes Legend -->
+  <div class="changes-legend">
+    <h2>Version B Changes (Step 1 - Plan Selection)</h2>
+    <table class="changes-table">
+      <thead>
+        <tr>
+          <th style="width: 50px;">#</th>
+          <th style="width: 150px;">Component</th>
+          <th>Change Description</th>
+          <th style="width: 250px;">CSS Property</th>
+          <th style="width: 300px;">File Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background: rgba(255,200,100,0.1);">
+          <td><span class="change-number">1</span></td>
+          <td>Stepper Section</td>
+          <td>Reduced height for more compact header</td>
+          <td><code>height: 48px → 36px</code></td>
+          <td><span class="code-file">AppHeader.scss</span></td>
+        </tr>
+        <tr style="background: rgba(255,200,100,0.1);">
+          <td><span class="change-number">2</span></td>
+          <td>Sale Banner</td>
+          <td>Reduced height for more compact header</td>
+          <td><code>height: 67px → 56px</code></td>
+          <td><span class="code-file">SaleBanner.scss</span></td>
+        </tr>
+        <tr style="background: rgba(255,200,100,0.1);">
+          <td><span class="change-number">3</span></td>
+          <td>Title Section</td>
+          <td>Reduced margin above "Upgrade Your Site"</td>
+          <td><code>margin-top: 38px → 24px</code></td>
+          <td><span class="code-file">PlansPageLayout.scss</span></td>
+        </tr>
+        <tr style="background: rgba(255,200,100,0.1);">
+          <td><span class="change-number">4</span></td>
+          <td>Title Section</td>
+          <td>Reduced gap between title and subtitle</td>
+          <td><code>margin-bottom: 13px → 8px</code></td>
+          <td><span class="code-file">PlansPageLayout.scss</span></td>
+        </tr>
+        <tr>
+          <td><span class="change-number">5</span></td>
+          <td>Plan Cards</td>
+          <td>Added side padding/margin to cards container</td>
+          <td><code>padding: 0 16px</code></td>
+          <td><span class="code-file">ProductCards.tsx</span></td>
+        </tr>
+        <tr>
+          <td><span class="change-number">6</span></td>
+          <td>Plan Cards</td>
+          <td>Added shadow to match billing cycle cards</td>
+          <td><code>box-shadow: 0px 2px 8px rgba(0,0,0,0.08)</code></td>
+          <td><span class="code-file">MobileProductCard.scss</span></td>
+        </tr>
+        <tr>
+          <td><span class="change-number">7</span></td>
+          <td>Plan Cards</td>
+          <td>Added border-radius to match billing cycle cards</td>
+          <td><code>border-radius: 8px</code></td>
+          <td><span class="code-file">MobileProductCard.scss</span></td>
+        </tr>
+        <tr>
+          <td><span class="change-number">8</span></td>
+          <td>Select Button</td>
+          <td>Expanded button to 100% width</td>
+          <td><code>width: 100%</code></td>
+          <td><span class="code-file">ProductButton.tsx</span></td>
+        </tr>
+        <tr>
+          <td><span class="change-number">9</span></td>
+          <td>Select Button</td>
+          <td>Border color now matches text color</td>
+          <td><code>outline: 1px solid #116DFF</code></td>
+          <td><span class="code-file">ProductButton.scss</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Footer -->
+  <div class="presentation-footer">
+    <p>Repository: <code>wix-private/premium-purchase-plan</code> | Branch: <code>feature/sunrise-mobile-ui-polish-ab-test</code></p>
+    <p style="margin-top: 8px;">Generated from verified production code • <a href="VERSION_A_CODE_MAP.md">View Code Map</a></p>
+  </div>
+  
+  <script>
+    // Live countdown timer (synced)
+    function updateCountdown() {
+      const now = new Date();
+      const endOfDay = new Date();
+      endOfDay.setHours(23, 59, 59, 999);
+      
+      const diff = endOfDay - now;
+      
+      if (diff > 0) {
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        // Update both versions
+        document.getElementById('hours-a').textContent = hours.toString().padStart(2, '0');
+        document.getElementById('minutes-a').textContent = minutes.toString().padStart(2, '0');
+        document.getElementById('seconds-a').textContent = seconds.toString().padStart(2, '0');
+        
+        document.getElementById('hours-b').textContent = hours.toString().padStart(2, '0');
+        document.getElementById('minutes-b').textContent = minutes.toString().padStart(2, '0');
+        document.getElementById('seconds-b').textContent = seconds.toString().padStart(2, '0');
+      }
+    }
+    
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
+
